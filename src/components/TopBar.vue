@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import type { Deck, LayoutId, Slide, SlideElement, BoxElement, ArrowElement, TableElement, TableData, TableView, CanvasTool, ElementPatch, WidgetElement } from '../core/types'
+import type { Deck, LayoutId, Slide, SlideElement, BoxElement, ArrowElement, TableElement, TableData, TableView, CanvasTool, ElementPatch, WidgetElement, VideoElement } from '../core/types'
 import { formatTimer, parseTimerInput, timerDuration } from '../core/timer'
 import { LAYOUT_IDS } from '../core/types'
 import { TYPE_SCALE } from '../core/defaults'
@@ -171,6 +171,7 @@ const FONTS = computed(() => [
 const box = computed(() => (props.selectedElement?.type === 'box' ? (props.selectedElement as BoxElement) : null))
 const arrow = computed(() => (props.selectedElement?.type === 'arrow' ? (props.selectedElement as ArrowElement) : null))
 const tableEl = computed(() => (props.selectedElement?.type === 'table' ? (props.selectedElement as TableElement) : null))
+const videoEl = computed(() => (props.selectedElement?.type === 'video' ? (props.selectedElement as VideoElement) : null))
 const widgetEl = computed(() => (props.selectedElement?.type === 'widget' ? (props.selectedElement as WidgetElement) : null))
 /** Timer length typed as "5:30", "10" (minutes) or "2m30s"; anything unreadable is ignored. */
 function setTimerDuration(text: string) {
@@ -472,6 +473,15 @@ const themeSwatches = computed(() => {
 
       <!-- any selected element: z-order -->
       <!-- selected timer: its length and whether it starts by itself -->
+      <template v-if="videoEl">
+        <span class="div" />
+        <label class="lbl">Sound</label>
+        <div class="seg">
+          <button title="Play with sound — the default" :class="{ on: videoEl.muted !== true }" @click="emit('update-element', { muted: undefined })">on</button>
+          <button title="Play without sound" :class="{ on: videoEl.muted === true }" @click="emit('update-element', { muted: true })">muted</button>
+        </div>
+      </template>
+
       <template v-if="widgetEl?.widget === 'timer'">
         <span class="div" />
         <label class="lbl">Timer</label>
@@ -545,6 +555,11 @@ const themeSwatches = computed(() => {
         <div class="seg">
           <button title="Hide the player's subtitles (YouTube, Vimeo) — the default" :class="{ on: slide.subtitles !== true }" @click="emit('patch', { subtitles: undefined })">off</button>
           <button title="As the player decides (your YouTube setting, the uploader)" :class="{ on: slide.subtitles === true }" @click="emit('patch', { subtitles: true })">player</button>
+        </div>
+        <label class="lbl">Sound</label>
+        <div class="seg">
+          <button title="Play with sound — the default" :class="{ on: slide.muted !== true }" @click="emit('patch', { muted: undefined })">on</button>
+          <button title="Play without sound" :class="{ on: slide.muted === true }" @click="emit('patch', { muted: true })">muted</button>
         </div>
       </template>
 

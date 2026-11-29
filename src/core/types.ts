@@ -218,6 +218,8 @@ export interface VideoElement extends ElementBase {
   poster?: string
   /** `true` leaves subtitles to the player; hidden by default, as on a video-embed slide. */
   subtitles?: boolean
+  /** `true` plays without sound. */
+  muted?: boolean
 }
 
 export interface DiagramElement extends ElementBase {
@@ -308,6 +310,8 @@ export interface Slide {
    *  default, even when the viewer's account or the uploader turns them on.
    *  `true` leaves them to the player. */
   subtitles?: boolean
+  /** video-embed: `true` plays the video without sound. */
+  muted?: boolean
   side?: 'left' | 'right'
   /** text-image: aspect ratio of the image frame. */
   imageRatio?: '16:9' | '1:1' | '9:16'

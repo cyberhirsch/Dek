@@ -639,7 +639,7 @@ function playVideo(i: number, el: VideoElement) {
 }
 function videoSrc(el: VideoElement) {
   const pv = parseVideo(el.video)
-  return pv ? autoplaySrc(pv) : ''
+  return pv ? autoplaySrc(pv, el.muted === true) : ''
 }
 function isFileVideo(el: VideoElement) {
   return parseVideo(el.video)?.provider === 'file'
@@ -773,11 +773,11 @@ defineExpose({ commitEdit })
       <div v-else-if="el.type === 'video'" class="el-video">
         <template v-if="playing.has(i)">
           <iframe v-if="!isFileVideo(asVideo(el))" :src="videoSrc(asVideo(el))" :data-dek-video="parseVideo(asVideo(el).video)?.provider" :data-dek-subtitles="asVideo(el).subtitles === true ? undefined : 'off'" @load="listenToPlayer($event.target as HTMLIFrameElement)" allow="autoplay; encrypted-media; fullscreen" allowfullscreen />
-          <video v-else :src="asVideo(el).video" controls autoplay />
+          <video v-else :src="asVideo(el).video" :muted="asVideo(el).muted === true" controls autoplay />
         </template>
         <template v-else>
           <FramedImage :src="videoPoster(asVideo(el))" fit="contain" />
-          <button class="vid-play" data-dek-play :data-dek-src="isFileVideo(asVideo(el)) ? asVideo(el).video : videoSrc(asVideo(el))" :data-dek-kind="parseVideo(asVideo(el).video)?.provider" :data-dek-watch="asVideo(el).video" title="Play" @click.stop="playVideo(i, asVideo(el))" @pointerdown.stop><span class="tri" /></button>
+          <button class="vid-play" data-dek-play :data-dek-src="isFileVideo(asVideo(el)) ? asVideo(el).video : videoSrc(asVideo(el))" :data-dek-kind="parseVideo(asVideo(el).video)?.provider" :data-dek-watch="asVideo(el).video" :data-dek-muted="asVideo(el).muted === true ? '' : undefined" title="Play" @click.stop="playVideo(i, asVideo(el))" @pointerdown.stop><span class="tri" /></button>
         </template>
       </div>
 

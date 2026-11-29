@@ -68,6 +68,7 @@ const MOD_SUPPORT: Record<string, LayoutId[]> = {
   poster: ['video-embed'],
   videoFit: ['video-embed'],
   subtitles: ['video-embed'],
+  muted: ['video-embed'],
 }
 const MOD_FIELDS = Object.keys(MOD_SUPPORT)
 
@@ -116,6 +117,7 @@ function unbake(elements: SlideElement[]): { fields: Record<string, unknown>; le
     fields.video = vid.video
     if (vid.poster) fields.poster = vid.poster
     if (vid.subtitles === true) fields.subtitles = true
+    if (vid.muted === true) fields.muted = true
   }
   const dia = elements.find((e): e is DiagramElement => e.type === 'diagram')
   if (dia) fields.code = dia.code

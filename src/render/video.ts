@@ -75,9 +75,14 @@ export function parseVideo(url?: string): ParsedVideo | null {
   return { provider: 'other', embedUrl: url }
 }
 
-export function autoplaySrc(p: ParsedVideo): string {
+export function autoplaySrc(p: ParsedVideo, muted = false): string {
   // enablejsapi lets Dek pause/resume it from the keyboard (render/videoControl.ts).
-  const extra = p.provider === 'youtube' ? 'autoplay=1&rel=0&enablejsapi=1' : p.provider === 'vimeo' ? 'autoplay=1' : ''
+  const extra =
+    p.provider === 'youtube'
+      ? `autoplay=1&rel=0&enablejsapi=1${muted ? '&mute=1' : ''}`
+      : p.provider === 'vimeo'
+        ? `autoplay=1${muted ? '&muted=1' : ''}`
+        : ''
   if (!extra) return p.embedUrl
   // Query parameters go before any #fragment (Vimeo's #t= start time).
   const [base, frag] = p.embedUrl.split('#')

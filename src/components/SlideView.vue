@@ -255,7 +255,7 @@ const videoFit = computed(() => props.slide.videoFit ?? 'framed')
 const pv = computed(() => parseVideo(props.slide.video))
 const posterSrc = computed(() => props.slide.poster || props.slide.image || pv.value?.thumb || '')
 const playing = ref(false)
-const playSrc = computed(() => (pv.value ? autoplaySrc(pv.value) : ''))
+const playSrc = computed(() => (pv.value ? autoplaySrc(pv.value, props.slide.muted === true) : ''))
 function playVideo() {
   if (pv.value) playing.value = true
 }
@@ -405,7 +405,7 @@ watch(
             @load="listenToPlayer($event.target as HTMLIFrameElement)"
             allowfullscreen
           />
-          <video v-else :src="pv.embedUrl" controls autoplay />
+          <video v-else :src="pv.embedUrl" :muted="slide.muted === true" controls autoplay />
           <!-- in the editor, let the user stop and return to the poster/fields -->
           <button v-if="editable" class="vid-stop" title="Stop / back to editing" @click="stopVideo">✕</button>
         </template>
@@ -426,6 +426,7 @@ watch(
             :data-dek-src="pv ? (pv.provider === 'file' ? pv.embedUrl : playSrc) : undefined"
             :data-dek-kind="pv?.provider"
             :data-dek-watch="slide.video || undefined"
+            :data-dek-muted="slide.muted === true ? '' : undefined"
             :disabled="!pv"
             :title="pv ? 'Play' : 'Add a video URL first'"
             @click="playVideo"

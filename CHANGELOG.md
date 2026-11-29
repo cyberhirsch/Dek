@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Muted videos
+
+**Sound: on | muted, per video**
+A video slide's top bar, and a selected canvas video's, has a **Sound** switch. **muted** (`muted: true` in the file) starts the video without sound: YouTube, Vimeo and video files, in the editor, while presenting and in exported HTML. The player's own volume button still unmutes it. The setting survives freeform and back.
+
 ### Gallery → single-image layouts keep the picture
 
 Switching a gallery (or a table) to Text + Image, Image Full or Image + Caption left the image frame empty: the pictures went to the hidden stash. The first picture now fills the frame, with its framing and link; the whole gallery stays stashed, so switching back restores every picture. An empty image frame's right-click menu now offers **Paste Image** and **Add Image…** (it used to show the slide menu with Paste greyed out).

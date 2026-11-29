@@ -67,6 +67,17 @@ describe('parseVideo — YouTube', () => {
   })
 })
 
+describe('autoplaySrc — muted', () => {
+  it('mutes YouTube and Vimeo players', () => {
+    expect(autoplaySrc(parseVideo(`https://www.youtube.com/watch?v=${ID}`)!, true)).toBe(
+      `https://www.youtube.com/embed/${ID}?autoplay=1&rel=0&enablejsapi=1&mute=1`,
+    )
+    expect(autoplaySrc(parseVideo('https://vimeo.com/22439234#t=75s')!, true)).toBe(
+      'https://player.vimeo.com/video/22439234?autoplay=1&muted=1#t=75s',
+    )
+  })
+})
+
 describe('parseVideo — Vimeo and files', () => {
   it('passes a Vimeo start time as a fragment, after the query', () => {
     const p = parseVideo('https://vimeo.com/22439234#t=75s')!

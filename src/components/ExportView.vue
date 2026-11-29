@@ -68,7 +68,7 @@ const EXPORT_PRES_JS = `
   function playIn(btn){ var src=btn.getAttribute('data-dek-src'); if(!src)return; var kind=btn.getAttribute('data-dek-kind'); var box=btn.parentNode; playing.push({box:box,html:box.innerHTML});
     if(getComputedStyle(box).position==='static') box.style.position='relative';
     var el=document.createElement(kind==='file'?'video':'iframe'); el.src=src; el.setAttribute('style','position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;');
-    if(kind==='file'){ el.controls=true; el.autoplay=true; } else { el.setAttribute('allow','autoplay; encrypted-media; fullscreen'); el.setAttribute('allowfullscreen',''); }
+    if(kind==='file'){ el.controls=true; el.autoplay=true; if(btn.hasAttribute('data-dek-muted')) el.muted=true; } else { el.setAttribute('allow','autoplay; encrypted-media; fullscreen'); el.setAttribute('allowfullscreen',''); }
     box.innerHTML=''; box.appendChild(el);
     // YouTube refuses to play inside a file opened from disk (no web address to
     // report), so offer the video on YouTube itself as well.
