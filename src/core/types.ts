@@ -376,6 +376,9 @@ export interface DeckConfig {
   header?: string
   footer?: string
   theme?: DeckTheme
+  /** Videos start by themselves when their slide appears while presenting.
+   *  On unless `false`. */
+  autoplayVideos?: boolean
   [key: string]: unknown
 }
 

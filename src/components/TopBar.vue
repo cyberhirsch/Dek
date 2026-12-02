@@ -41,6 +41,7 @@ const emit = defineEmits<{
   'open-recent': [deck: RecentDeck]
   import: [file: File]
   theme: [id: ThemeId]
+  'autoplay-videos': [on: boolean]
   'update:tool': [t: CanvasTool]
   insert: [what: 'video' | 'diagram' | 'table' | 'timer']
   'update-element': [p: ElementPatch]
@@ -259,6 +260,8 @@ const themeSwatches = computed(() => {
         :current-name="deck.config.deck ?? 'deck'"
         :theme-id="(deck.config.theme?.preset as ThemeId | undefined) ?? 'default'"
         :recent="recentDecks"
+        :autoplay-videos="deck.config.autoplayVideos"
+        @autoplay-videos="emit('autoplay-videos', $event)"
         @open-recent="emit('open-recent', $event)"
         @browse="emit('browse')"
         @save-as="emit('save-as')"

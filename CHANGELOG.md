@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### Autoplay videos
+
+**Deck menu → Presenting → Autoplay videos** (on by default)
+While presenting, a slide's videos start by themselves when the slide appears: the video slide's player and every video on a canvas. Back in the editor they return to their posters. Unticking it (`autoplayVideos: false` in the deck's settings) brings back the play button. Narrate mode keeps its own order (introduction, then the video). Exported HTML files still start videos with a click.
+
+### Paste images onto the canvas
+
+Ctrl+V on a freeform slide now pastes an image from the clipboard (a screenshot, a picture copied in another app or a browser) as a new image box in the middle of the slide, or into the selected box. Before, Ctrl+V on the canvas only knew boxes copied in Dek. Whatever you copied last wins: copying boxes in Dek replaces an image on the clipboard, and copying an image elsewhere replaces Dek's boxes for that Ctrl+V.
+
 ### Muted videos
 
 **Sound: on | muted, per video**

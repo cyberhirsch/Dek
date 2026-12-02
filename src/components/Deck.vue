@@ -438,6 +438,7 @@ onUnmounted(() => {
         :index="renderIndex"
         :total="deck.slides.length"
         :editable="editable"
+        :autoplay="!editable && !narrating && deck.config.autoplayVideos !== false"
         :bullet-format-command="bulletFormatCommand"
         :tool="tool"
         :selected-el="selectedEl"

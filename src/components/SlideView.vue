@@ -32,6 +32,8 @@ const props = defineProps<{
   pendingImage?: string
   /** Present-mode step reveal — number of content rows to show (undefined = all). */
   reveal?: number
+  /** Presenting with autoplay on: the slide's videos start when it appears. */
+  autoplay?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -266,6 +268,12 @@ function stopVideo() {
 watch(
   () => props.index,
   () => (playing.value = false),
+)
+// Autoplay while presenting: start on arrival; back in the editor, the poster.
+watch(
+  () => props.autoplay,
+  (on) => (playing.value = !!on && !!pv.value),
+  { immediate: true },
 )
 </script>
 
@@ -524,6 +532,7 @@ watch(
       v-if="editable || (slide.elements && slide.elements.length)"
       :elements="slide.elements ?? []"
       :editable="editable"
+      :autoplay="autoplay"
       :tool="tool"
       :selected="selectedEl"
       :pending-image="pendingImage"

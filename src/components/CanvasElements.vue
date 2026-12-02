@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import type { SlideElement, BoxElement, ArrowElement, ImageElement, VideoElement, DiagramElement, TableElement, TableData, CanvasTool, WidgetElement } from '../core/types'
 import WidgetView from './widgets/WidgetView.vue'
 import { inlineMd, htmlToInline } from '../render/inline'
@@ -30,6 +30,8 @@ const props = defineProps<{
    *  Then only the elements catch the pointer: the empty area belongs to the
    *  layout underneath, whose title and text must stay clickable. */
   overlay?: boolean
+  /** Presenting with autoplay on: video elements start when the slide appears. */
+  autoplay?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -637,6 +639,15 @@ function playVideo(i: number, el: VideoElement) {
   if (!parseVideo(el.video)) return
   playing.value = new Set(playing.value).add(i)
 }
+watch(
+  () => props.autoplay,
+  (on) => {
+    playing.value = on
+      ? new Set(props.elements.flatMap((el, i) => (el.type === 'video' && parseVideo((el as VideoElement).video) ? [i] : [])))
+      : new Set()
+  },
+  { immediate: true },
+)
 function videoSrc(el: VideoElement) {
   const pv = parseVideo(el.video)
   return pv ? autoplaySrc(pv, el.muted === true) : ''

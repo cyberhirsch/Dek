@@ -5,7 +5,7 @@ import type { DeckRef } from '../storage/types'
 import type { RecentDeck } from '../storage/recent'
 import type { ThemeId } from '../tokens'
 
-const props = defineProps<{ currentName: string; themeId?: ThemeId; recent?: RecentDeck[] }>()
+const props = defineProps<{ currentName: string; themeId?: ThemeId; recent?: RecentDeck[]; autoplayVideos?: boolean }>()
 const emit = defineEmits<{
   browse: [] //   open Dek's in-app deck browser
   'save-as': []
@@ -15,6 +15,7 @@ const emit = defineEmits<{
   export: []
   import: [file: File]
   theme: [id: ThemeId]
+  'autoplay-videos': [on: boolean]
 }>()
 
 const open = ref(false)
@@ -109,6 +110,16 @@ function setTheme(id: ThemeId) {
             ● Editorial Dark
           </button>
           <button :class="{ active: themeId === 'light' }" @click="setTheme('light')">○ Editorial Light</button>
+        </div>
+        <div class="dm-grp">
+          <div class="dm-lbl">Presenting</div>
+          <button
+            :class="{ active: autoplayVideos !== false }"
+            title="Videos start by themselves when their slide appears while presenting"
+            @click="emit('autoplay-videos', autoplayVideos === false)"
+          >
+            {{ autoplayVideos !== false ? '☑' : '☐' }} Autoplay videos
+          </button>
         </div>
         <div v-if="recent?.length" class="dm-grp">
           <div class="dm-lbl">Recent</div>

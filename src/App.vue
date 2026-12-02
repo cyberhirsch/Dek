@@ -672,8 +672,12 @@ function jumpToSlide(index: number) {
  *  another deck, a text editor) — unless it's the copy this tab just made of
  *  this deck, which pastes from memory instead of saving its pictures again. */
 function onPasteEvent(e: ClipboardEvent) {
-  if (!editMode.value || !navFocused.value || selectedEls.value.length) return
+  if (!editMode.value) return
   if (isTyping(document.activeElement as HTMLElement | null)) return
+  if (!navFocused.value || selectedEls.value.length) {
+    onCanvasPaste(e)
+    return
+  }
   const text = e.clipboardData?.getData('text/plain') ?? ''
   const ours = !!text && text === slideClipboard.text && slideClipboard.deck === deck.value && slideClipboard.slides.length > 0
   const incoming = ours ? null : slidesFromText(text)
@@ -683,6 +687,31 @@ function onPasteEvent(e: ClipboardEvent) {
   } else if (slideClipboard.slides.length) {
     e.preventDefault()
     void pasteSlides(current.value)
+  }
+}
+/** Ctrl+V on the canvas: an image on the system clipboard (a screenshot, a
+ *  picture copied in another app or a browser) becomes an image box, or the
+ *  picture of the one selected box. Otherwise Dek's own copied elements paste.
+ *  Copying elements in Dek overwrites the system clipboard (copySelectedElements),
+ *  so whichever was copied last wins. */
+function onCanvasPaste(e: ClipboardEvent) {
+  const s = deck.value?.slides[current.value]
+  if (!s) return
+  const item = Array.from(e.clipboardData?.items ?? []).find((it) => it.kind === 'file' && it.type.startsWith('image/'))
+  const blob = item?.getAsFile()
+  // On a layout slide an image paste would bake the slide into freeform; its
+  // image frames have their own Paste Image (right-click).
+  if (blob && (s.layout === 'freeform' || s.elements?.length)) {
+    e.preventDefault()
+    const ext = (blob.type.split('/')[1] || 'png').replace('+xml', '')
+    const file = new File([blob], blob.name && blob.name !== 'image.png' ? blob.name : `pasted.${ext}`, { type: blob.type })
+    const sel = selectedEls.value.length === 1 ? s.elements?.[selectedEls.value[0]] : undefined
+    void onDropImage(file, sel?.type === 'box' ? { kind: 'box', index: selectedEls.value[0] } : { kind: 'new', x: 640, y: 360 })
+    return
+  }
+  if (elementClipboard.els.length) {
+    e.preventDefault()
+    pasteElements()
   }
 }
 /** The context menu's Paste has no paste event to read, so it asks for the
@@ -736,9 +765,9 @@ function onKey(e: KeyboardEvent) {
   } else if (editMode.value && mod && !typing && e.key.toLowerCase() === 'c' && selectedEls.value.length) {
     e.preventDefault()
     copySelectedElements()
-  } else if (editMode.value && mod && !typing && e.key.toLowerCase() === 'v' && elementClipboard.els.length) {
-    e.preventDefault()
-    pasteElements()
+  } else if (editMode.value && mod && !typing && e.key.toLowerCase() === 'v' && (!navFocused.value || selectedEls.value.length)) {
+    // Nothing here: the `paste` event follows (onCanvasPaste) and decides
+    // between an image on the system clipboard and Dek's copied elements.
   } else if (editMode.value && mod && !typing && e.key.toLowerCase() === 'd' && selectedEls.value.length) {
     e.preventDefault()
     duplicateSelectedElements()
@@ -993,6 +1022,9 @@ function copySelectedElements() {
   elementClipboard.els = cloneEls(els)
   elementClipboard.slide = current.value
   elementClipboard.pastes = 0
+  // Take over the system clipboard, so an image copied earlier elsewhere
+  // doesn't win the next Ctrl+V (onCanvasPaste).
+  void navigator.clipboard?.writeText('Dek elements').catch(() => {})
 }
 function pasteElements(inPlace = false) {
   if (!elementClipboard.els.length) return
@@ -2191,6 +2223,7 @@ async function onUpload(e: { field: 'image' | 'poster' | 'portraits' | 'gallery'
       @open-recent="onOpenRecent"
       @import="onImportFile"
       @theme="setTheme"
+      @autoplay-videos="(on: boolean) => patchConfig({ autoplayVideos: on ? undefined : false })"
     />
 
     <div class="body">
