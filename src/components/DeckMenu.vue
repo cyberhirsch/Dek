@@ -75,7 +75,15 @@ function exportDeck() {
   open.value = false
   emit('export')
 }
+// Chrome offers its install prompt only after some use of the page (a click
+// and about 30 s), so the item is always there; until the prompt is ready it
+// says where the browser's own install command is.
+const installHint = ref(false)
 function install() {
+  if (!canInstall.value) {
+    installHint.value = true
+    return
+  }
   open.value = false
   void installApp()
 }
@@ -107,10 +115,15 @@ function setTheme(id: ThemeId) {
             💾 Save As…
           </button>
           <button @click="exportDeck">↓ Export (PDF / HTML / PPTX)…</button>
-          <button v-if="canInstall" title="Install Dek as an app on this computer: its own window, and it works offline" @click="install">
-            ⤓ Install Dek (works offline)
-          </button>
-          <div v-else-if="isInstalled" class="dm-note">✓ Installed app: works offline</div>
+          <div v-if="isInstalled" class="dm-note">✓ Installed app: works offline</div>
+          <template v-else>
+            <button title="Install Dek as an app on this computer: its own window, and it works offline" @click="install">
+              ⤓ Install Dek (works offline)
+            </button>
+            <div v-if="installHint && !canInstall" class="dm-note">
+              The browser hasn't offered it yet. Use the install icon at the right end of the address bar, or Chrome's ⋮ menu → Cast, save and share → Install page as app (Edge: … → Apps → Install this site as an app). Firefox and Safari on a computer can't install it.
+            </div>
+          </template>
         </div>
         <div class="dm-grp">
           <div class="dm-lbl">Theme</div>

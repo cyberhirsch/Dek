@@ -4,10 +4,14 @@
 
 ## [Unreleased]
 
+### Bullets: all | one by one
+
+A text slide's top bar (text and text-image) has a **Bullets** switch. **one by one** (`steps: true` in the file, which until now could only be set there) reveals the rows one per advance while presenting; **all** shows them at once. Other layouts and freeform canvases always show everything.
+
 ### Dek works offline
 
 **Deck menu → Install Dek (works offline)**
-In Chrome or Edge, the deck menu offers to install Dek as an app: its own window and a desktop/Start menu icon. After one visit online, the installed app (and the website in that browser) opens and runs without a network; each new version is fetched the next time you're online. Dek's fonts, Cormorant Garamond and JetBrains Mono, now ship with Dek instead of coming from Google Fonts, so slides look the same offline, and exported HTML files carry them inside the file. Offline, YouTube and Vimeo videos can't play; video files in the deck can.
+In Chrome or Edge, the deck menu offers to install Dek as an app: its own window and a desktop/Start menu icon. After one visit online, the installed app (and the website in that browser) opens and runs without a network; each new version is fetched the next time you're online. Chrome offers installation only after a moment of use on the page; until then the menu item points to the browser's own install command (the icon at the right end of the address bar). Dek's fonts, Cormorant Garamond and JetBrains Mono, now ship with Dek instead of coming from Google Fonts, so slides look the same offline, and exported HTML files carry them inside the file. Offline, YouTube and Vimeo videos can't play; video files in the deck can.
 
 ### Autoplay videos
 

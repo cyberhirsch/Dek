@@ -450,6 +450,11 @@ const themeSwatches = computed(() => {
           <button class="icon-btn fmt" title="Underline" @mousedown.prevent="emit('format', 'underline')"><u>U</u></button>
           <button class="icon-btn fmt" title="Strikethrough" @mousedown.prevent="emit('format', 'strike')"><s>S</s></button>
         </div>
+        <label class="lbl">Bullets</label>
+        <div class="seg">
+          <button title="All at once when the slide appears — the default" :class="{ on: !slide.steps }" @click="emit('patch', { steps: undefined })">all</button>
+          <button title="While presenting, each advance (arrow, space, click) reveals the next row" :class="{ on: !!slide.steps }" @click="emit('patch', { steps: true })">one by one</button>
+        </div>
       </template>
 
       <!-- selected arrow: stroke -->
