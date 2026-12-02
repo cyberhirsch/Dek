@@ -41,7 +41,6 @@ const emit = defineEmits<{
   'open-recent': [deck: RecentDeck]
   import: [file: File]
   theme: [id: ThemeId]
-  'autoplay-videos': [on: boolean]
   'update:tool': [t: CanvasTool]
   insert: [what: 'video' | 'diagram' | 'table' | 'timer']
   'update-element': [p: ElementPatch]
@@ -260,8 +259,6 @@ const themeSwatches = computed(() => {
         :current-name="deck.config.deck ?? 'deck'"
         :theme-id="(deck.config.theme?.preset as ThemeId | undefined) ?? 'default'"
         :recent="recentDecks"
-        :autoplay-videos="deck.config.autoplayVideos"
-        @autoplay-videos="emit('autoplay-videos', $event)"
         @open-recent="emit('open-recent', $event)"
         @browse="emit('browse')"
         @save-as="emit('save-as')"
@@ -483,6 +480,11 @@ const themeSwatches = computed(() => {
           <button title="Play with sound — the default" :class="{ on: videoEl.muted !== true }" @click="emit('update-element', { muted: undefined })">on</button>
           <button title="Play without sound" :class="{ on: videoEl.muted === true }" @click="emit('update-element', { muted: true })">muted</button>
         </div>
+        <label class="lbl">Start</label>
+        <div class="seg">
+          <button title="Starts by itself when the slide appears while presenting — the default" :class="{ on: videoEl.autoplay !== false }" @click="emit('update-element', { autoplay: undefined })">auto</button>
+          <button title="Waits for a click on play" :class="{ on: videoEl.autoplay === false }" @click="emit('update-element', { autoplay: false })">click</button>
+        </div>
       </template>
 
       <template v-if="widgetEl?.widget === 'timer'">
@@ -563,6 +565,11 @@ const themeSwatches = computed(() => {
         <div class="seg">
           <button title="Play with sound — the default" :class="{ on: slide.muted !== true }" @click="emit('patch', { muted: undefined })">on</button>
           <button title="Play without sound" :class="{ on: slide.muted === true }" @click="emit('patch', { muted: true })">muted</button>
+        </div>
+        <label class="lbl">Start</label>
+        <div class="seg">
+          <button title="Starts by itself when the slide appears while presenting — the default" :class="{ on: slide.autoplay !== false }" @click="emit('patch', { autoplay: undefined })">auto</button>
+          <button title="Waits for a click on play" :class="{ on: slide.autoplay === false }" @click="emit('patch', { autoplay: false })">click</button>
         </div>
       </template>
 

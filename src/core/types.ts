@@ -220,6 +220,8 @@ export interface VideoElement extends ElementBase {
   subtitles?: boolean
   /** `true` plays without sound. */
   muted?: boolean
+  /** `false`: wait for a click while presenting instead of starting when the slide appears. */
+  autoplay?: boolean
 }
 
 export interface DiagramElement extends ElementBase {
@@ -312,6 +314,9 @@ export interface Slide {
   subtitles?: boolean
   /** video-embed: `true` plays the video without sound. */
   muted?: boolean
+  /** video-embed: the video starts by itself when the slide appears while
+   *  presenting; `false` waits for a click on play. */
+  autoplay?: boolean
   side?: 'left' | 'right'
   /** text-image: aspect ratio of the image frame. */
   imageRatio?: '16:9' | '1:1' | '9:16'
@@ -376,9 +381,6 @@ export interface DeckConfig {
   header?: string
   footer?: string
   theme?: DeckTheme
-  /** Videos start by themselves when their slide appears while presenting.
-   *  On unless `false`. */
-  autoplayVideos?: boolean
   [key: string]: unknown
 }
 

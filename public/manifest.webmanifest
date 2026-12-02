@@ -1,0 +1,15 @@
+{
+  "name": "Dek",
+  "short_name": "Dek",
+  "description": "Markdown slide decks: edit, present, export. Works offline once installed.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070809",
+  "theme_color": "#070809",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "favicon.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "favicon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

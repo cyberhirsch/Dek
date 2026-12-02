@@ -4,8 +4,9 @@ import { listDecks, supportsFS, supportsDir } from '../api'
 import type { DeckRef } from '../storage/types'
 import type { RecentDeck } from '../storage/recent'
 import type { ThemeId } from '../tokens'
+import { canInstall, isInstalled, installApp } from '../pwa/install'
 
-const props = defineProps<{ currentName: string; themeId?: ThemeId; recent?: RecentDeck[]; autoplayVideos?: boolean }>()
+const props = defineProps<{ currentName: string; themeId?: ThemeId; recent?: RecentDeck[] }>()
 const emit = defineEmits<{
   browse: [] //   open Dek's in-app deck browser
   'save-as': []
@@ -15,7 +16,6 @@ const emit = defineEmits<{
   export: []
   import: [file: File]
   theme: [id: ThemeId]
-  'autoplay-videos': [on: boolean]
 }>()
 
 const open = ref(false)
@@ -75,6 +75,10 @@ function exportDeck() {
   open.value = false
   emit('export')
 }
+function install() {
+  open.value = false
+  void installApp()
+}
 function setTheme(id: ThemeId) {
   open.value = false
   emit('theme', id)
@@ -103,6 +107,10 @@ function setTheme(id: ThemeId) {
             💾 Save As…
           </button>
           <button @click="exportDeck">↓ Export (PDF / HTML / PPTX)…</button>
+          <button v-if="canInstall" title="Install Dek as an app on this computer: its own window, and it works offline" @click="install">
+            ⤓ Install Dek (works offline)
+          </button>
+          <div v-else-if="isInstalled" class="dm-note">✓ Installed app: works offline</div>
         </div>
         <div class="dm-grp">
           <div class="dm-lbl">Theme</div>
@@ -110,16 +118,6 @@ function setTheme(id: ThemeId) {
             ● Editorial Dark
           </button>
           <button :class="{ active: themeId === 'light' }" @click="setTheme('light')">○ Editorial Light</button>
-        </div>
-        <div class="dm-grp">
-          <div class="dm-lbl">Presenting</div>
-          <button
-            :class="{ active: autoplayVideos !== false }"
-            title="Videos start by themselves when their slide appears while presenting"
-            @click="emit('autoplay-videos', autoplayVideos === false)"
-          >
-            {{ autoplayVideos !== false ? '☑' : '☐' }} Autoplay videos
-          </button>
         </div>
         <div v-if="recent?.length" class="dm-grp">
           <div class="dm-lbl">Recent</div>

@@ -1,5 +1,19 @@
 import { createApp } from 'vue'
+// Dek's two typefaces, bundled rather than loaded from Google Fonts, so the
+// installed app looks right offline.
+import '@fontsource/cormorant-garamond/300.css'
+import '@fontsource/cormorant-garamond/300-italic.css'
+import '@fontsource/cormorant-garamond/400.css'
+import '@fontsource/cormorant-garamond/400-italic.css'
+import '@fontsource/cormorant-garamond/700.css'
+import '@fontsource/cormorant-garamond/700-italic.css'
+import '@fontsource/jetbrains-mono/300.css'
+import '@fontsource/jetbrains-mono/400.css'
+import '@fontsource/jetbrains-mono/500.css'
 import './styles/base.css'
+import { setupInstall } from './pwa/install'
+
+setupInstall()
 
 // Each deploy emits freshly hashed chunks and deletes the previous ones. A tab
 // still running the old `index-*.js` — from cache, or simply left open — then

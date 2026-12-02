@@ -32,7 +32,7 @@ const props = defineProps<{
   pendingImage?: string
   /** Present-mode step reveal — number of content rows to show (undefined = all). */
   reveal?: number
-  /** Presenting with autoplay on: the slide's videos start when it appears. */
+  /** Presenting (not narrating): videos set to start by themselves do so. */
   autoplay?: boolean
 }>()
 
@@ -272,7 +272,7 @@ watch(
 // Autoplay while presenting: start on arrival; back in the editor, the poster.
 watch(
   () => props.autoplay,
-  (on) => (playing.value = !!on && !!pv.value),
+  (on) => (playing.value = !!on && !!pv.value && props.slide.autoplay !== false),
   { immediate: true },
 )
 </script>

@@ -2223,7 +2223,6 @@ async function onUpload(e: { field: 'image' | 'poster' | 'portraits' | 'gallery'
       @open-recent="onOpenRecent"
       @import="onImportFile"
       @theme="setTheme"
-      @autoplay-videos="(on: boolean) => patchConfig({ autoplayVideos: on ? undefined : false })"
     />
 
     <div class="body">

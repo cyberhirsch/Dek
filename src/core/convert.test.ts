@@ -273,6 +273,13 @@ describe('convertLayout — video subtitles', () => {
     expect(free.elements?.[0]).not.toHaveProperty('muted')
   })
 
+  it('keeps click-to-start through freeform and back', () => {
+    const src = { layout: 'video-embed', video: 'https://youtu.be/abcdefghijk', autoplay: false } as Slide
+    const free = convertLayout(src, 'freeform')
+    expect(free.elements?.[0]).toMatchObject({ type: 'video', autoplay: false })
+    expect(convertLayout(free, 'video-embed').autoplay).toBe(false)
+  })
+
   it('keeps muted through freeform and back', () => {
     const src = { layout: 'video-embed', video: 'https://youtu.be/abcdefghijk', muted: true } as Slide
     const free = convertLayout(src, 'freeform')

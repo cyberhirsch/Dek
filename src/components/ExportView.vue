@@ -169,7 +169,9 @@ function collectCss(): string {
   let out = ''
   for (const sheet of Array.from(document.styleSheets)) {
     try {
-      for (const rule of Array.from(sheet.cssRules)) out += rule.cssText + '\n'
+      // @font-face rules point at the app's own font files; fontCss() inlines
+      // the ones an export needs.
+      for (const rule of Array.from(sheet.cssRules)) if (!(rule instanceof CSSFontFaceRule)) out += rule.cssText + '\n'
     } catch {
       /* cross-origin sheet (e.g. Google Fonts) — skip; we re-link it below */
     }
@@ -221,12 +223,57 @@ async function inlineMedia(root: HTMLElement): Promise<string> {
   return clone.innerHTML
 }
 
+/** Dek's fonts for an exported file: the Western (latin) faces of Cormorant
+ *  Garamond and JetBrains Mono, inlined as data URLs so the file needs no
+ *  network. Other scripts fall back to the viewer's system fonts. If reading
+ *  the font files fails, the file links Google Fonts instead. */
+const GOOGLE_FONTS_LINK =
+  '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">'
+let fontCssCache: Promise<string> | null = null
+function fontCss(): Promise<string> {
+  fontCssCache ??= (async () => {
+    const faces: string[] = []
+    for (const sheet of Array.from(document.styleSheets)) {
+      let rules: CSSRule[]
+      try {
+        rules = Array.from(sheet.cssRules)
+      } catch {
+        continue
+      }
+      for (const rule of rules) {
+        if (!(rule instanceof CSSFontFaceRule)) continue
+        const family = rule.style.getPropertyValue('font-family')
+        if (!/Cormorant Garamond|JetBrains Mono/.test(family)) continue
+        const range = rule.style.getPropertyValue('unicode-range')
+        if (range && !/U\+0000-00?FF/i.test(range)) continue
+        const m = /url\(["']?([^"')]+\.woff2)["']?\)/.exec(rule.style.getPropertyValue('src'))
+        if (!m) continue
+        const blob = await (await fetch(new URL(m[1], sheet.href ?? location.href))).blob()
+        const data = await new Promise<string>((res, rej) => {
+          const fr = new FileReader()
+          fr.onload = () => res(fr.result as string)
+          fr.onerror = () => rej(fr.error)
+          fr.readAsDataURL(blob)
+        })
+        faces.push(
+          `@font-face{font-family:${family};font-style:${rule.style.getPropertyValue('font-style')};font-weight:${rule.style.getPropertyValue('font-weight')};font-display:swap;src:url(${data.replace('application/octet-stream', 'font/woff2')}) format('woff2');${range ? `unicode-range:${range};` : ''}}`,
+        )
+      }
+    }
+    if (!faces.length) throw new Error('no fonts')
+    return `<style>${faces.join('\n')}</style>`
+  })().catch(() => {
+    fontCssCache = null
+    return GOOGLE_FONTS_LINK
+  })
+  return fontCssCache
+}
+
 /** Assemble the standalone presentation HTML document around already-prepared
  *  slide markup (media either inlined as data URLs or rewritten to asset paths). */
-function buildHtmlDoc(slidesHtml: string, withNotes = true, narration?: NarrationPayload): string {
+async function buildHtmlDoc(slidesHtml: string, withNotes = true, narration?: NarrationPayload): Promise<string> {
   const css = collectCss()
-  const fontLink =
-    '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">'
+  const fontLink = await fontCss()
   const styleVars = Object.entries(vars.value)
     .map(([k, v]) => `${k}:${v}`)
     .join(';')
@@ -305,7 +352,7 @@ async function downloadHtml(withNotes = true, withNarration = false) {
   await nextTick()
   const slidesHtml = stack.value ? await inlineMedia(stack.value) : ''
   const narration = withNarration ? await narrationPayload() : undefined
-  const html = buildHtmlDoc(slidesHtml, withNotes, narration)
+  const html = await buildHtmlDoc(slidesHtml, withNotes, narration)
   const suffix = withNarration ? '_narrated' : withNotes ? '' : '_no-notes'
   triggerDownload(new Blob([html], { type: 'text/html' }), `${deckSlug()}${suffix}.html`)
 }
@@ -377,7 +424,7 @@ async function downloadZip() {
       if (r) b.setAttribute('data-dek-src', r)
     }),
   )
-  zip.file('index.html', buildHtmlDoc(clone.innerHTML))
+  zip.file('index.html', await buildHtmlDoc(clone.innerHTML))
   const blob = await zip.generateAsync({ type: 'blob' })
   triggerDownload(blob, `${deckSlug()}.zip`)
 }

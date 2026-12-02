@@ -30,7 +30,7 @@ const props = defineProps<{
    *  Then only the elements catch the pointer: the empty area belongs to the
    *  layout underneath, whose title and text must stay clickable. */
   overlay?: boolean
-  /** Presenting with autoplay on: video elements start when the slide appears. */
+  /** Presenting (not narrating): videos set to start by themselves do so. */
   autoplay?: boolean
 }>()
 
@@ -643,7 +643,7 @@ watch(
   () => props.autoplay,
   (on) => {
     playing.value = on
-      ? new Set(props.elements.flatMap((el, i) => (el.type === 'video' && parseVideo((el as VideoElement).video) ? [i] : [])))
+      ? new Set(props.elements.flatMap((el, i) => (el.type === 'video' && (el as VideoElement).autoplay !== false && parseVideo((el as VideoElement).video) ? [i] : [])))
       : new Set()
   },
   { immediate: true },

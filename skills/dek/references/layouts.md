@@ -244,6 +244,7 @@ Click-to-play video: YouTube, Vimeo, or a direct video file.
 | `video` | string | Required. The URL — see below for which ones work. |
 | `videoFit` | `framed` \| `full` | `framed` (default): a bordered 16:9 frame with the caption under it. `full`: edge to edge, no border — and **no caption** (it stays in the file, hidden until you switch back). |
 | `subtitles` | `true` | Dek hides YouTube and Vimeo subtitles by default, even when the viewer's account or the uploader turns them on. `true` leaves them to the player (for a video that needs them, e.g. a foreign-language clip). |
+| `autoplay` | `false` | The video waits for a click on play while presenting. By default it starts by itself when the slide appears (not in narrate mode, which plays it after the introduction). |
 | `muted` | `true` | Plays the video without sound (YouTube, Vimeo, video files). The viewer can still unmute in the player. |
 | `poster` | string | Still shown before play. Falls back to `image`, then to the YouTube thumbnail. |
 | `image` | string | Alternate poster source. |

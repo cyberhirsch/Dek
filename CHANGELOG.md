@@ -4,10 +4,15 @@
 
 ## [Unreleased]
 
+### Dek works offline
+
+**Deck menu → Install Dek (works offline)**
+In Chrome or Edge, the deck menu offers to install Dek as an app: its own window and a desktop/Start menu icon. After one visit online, the installed app (and the website in that browser) opens and runs without a network; each new version is fetched the next time you're online. Dek's fonts, Cormorant Garamond and JetBrains Mono, now ship with Dek instead of coming from Google Fonts, so slides look the same offline, and exported HTML files carry them inside the file. Offline, YouTube and Vimeo videos can't play; video files in the deck can.
+
 ### Autoplay videos
 
-**Deck menu → Presenting → Autoplay videos** (on by default)
-While presenting, a slide's videos start by themselves when the slide appears: the video slide's player and every video on a canvas. Back in the editor they return to their posters. Unticking it (`autoplayVideos: false` in the deck's settings) brings back the play button. Narrate mode keeps its own order (introduction, then the video). Exported HTML files still start videos with a click.
+**Start: auto | click, per video** (auto by default)
+While presenting, a video starts by itself when its slide appears: the video slide's player and every video on a canvas. A video slide's top bar, and a selected canvas video's, has a **Start** switch beside Sound: **click** (`autoplay: false` in the file) brings back the play button for that video. Back in the editor videos return to their posters. Narrate mode keeps its own order (introduction, then the video). Exported HTML files still start videos with a click. (The first version was one deck-wide checkbox in the deck menu; it is gone.)
 
 ### Paste images onto the canvas
 
